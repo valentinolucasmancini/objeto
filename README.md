@@ -3,7 +3,7 @@
 Sitio estático en HTML, CSS y JavaScript (sin dependencias ni paso de compilación), en español.
 Versión de diseño de objeto del portfolio (base: `mgpportolio`), con los textos del Readymag en español y sus dos versiones: computadora y celular.
 
-Estado: Color Lux está completo. Los otros tres lugares de la página de Proyectos dicen "PRÓXIMAMENTE" hasta que se carguen los proyectos nuevos.
+Estado: los cuatro proyectos están cargados. Las fechas de Raíces de Vida, Ondo y Lumexor dicen "FECHA" hasta tenerlas.
 
 ## Estructura
 
@@ -12,7 +12,10 @@ index.html                         Inicio
 about/index.html                   Sobre mí
 contact/index.html                 Contacto
 projects/index.html                Proyectos
-projects/color-lux/               Color Lux
+projects/raices-de-vida/          Raíces de Vida
+projects/color-lux/                Color Lux
+projects/ondo/                     Ondo
+projects/lumexor/                  Lumexor
 assets/css/style.css               Estilos comunes
 assets/js/main.js                  Slideshows, menú del celular, visor de imágenes, animación con el scroll
 assets/img/                        Imágenes (WebP)
