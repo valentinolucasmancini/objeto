@@ -147,15 +147,30 @@
   // a play() call inside the first user gesture is still allowed.
   const blocked = new Set();
   const gestures = ['pointerdown', 'touchend', 'keydown', 'click'];
+  // a video with data-fallback swaps itself for that animated image when the
+  // browser refuses to autoplay it, so it moves without a tap
+  const fallback = (v) => {
+    if (!v.dataset.fallback || !v.isConnected) return false;
+    const img = document.createElement('img');
+    img.src = v.dataset.fallback;
+    img.alt = v.getAttribute('aria-label') || '';
+    img.className = 'vid-fallback';
+    v.replaceWith(img);
+    blocked.delete(v);
+    return true;
+  };
   const tryPlay = (v) => {
     v.muted = true;
     const p = v.play();
     if (p && p.then) {
       p.then(() => blocked.delete(v), () => {
+        if (fallback(v)) return;
         blocked.add(v);
         gestures.forEach((e) => document.addEventListener(e, retry, { passive: true }));
       });
     }
+    // some browsers neither play nor reject: give it a moment, then fall back
+    if (v.dataset.fallback) setTimeout(() => { if (v.paused) fallback(v); }, 2500);
   };
   const retry = () => {
     blocked.forEach(tryPlay);
