@@ -3,7 +3,7 @@
 Sitio estático en HTML, CSS y JavaScript (sin dependencias ni paso de compilación), en español.
 Versión de diseño de objeto del portfolio (base: `mgpportolio`), con los textos del Readymag en español y sus dos versiones: computadora y celular.
 
-Estado: los cuatro proyectos están cargados. Las fechas de Raíces de Vida, Ondo y Lumexor dicen "FECHA" hasta tenerlas.
+Estado: los cuatro proyectos están cargados (Raíces de Vida, Color Lux, Ondo y Lumexor).
 
 ## Estructura
 
