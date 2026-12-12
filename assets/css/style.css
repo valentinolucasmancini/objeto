@@ -1,0 +1,272 @@
+/*
+  Layout model (same as the original Readymag page):
+  every page is drawn on a fixed design canvas and scales with the window.
+  Desktop canvas: 1024 px wide inside a 1092 px viewport. Phone canvas: 320 px wide.
+  All sizes are written as  calc(N * var(--u))  where --u is one design pixel.
+*/
+:root {
+  --u: calc(100vw / 1092);
+}
+@media (max-width: 767px) {
+  :root { --u: calc(100vw / 320); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.stage {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
+}
+
+.page {
+  position: relative;
+  flex: none;
+  width: calc(1024 * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+@media (max-width: 767px) {
+  .stage { align-items: flex-start; }
+  .page {
+    width: calc(320 * var(--u));
+    height: calc(var(--ph) * var(--u));
+  }
+}
+
+/* ---------- widgets ---------- */
+.w {
+  position: absolute;
+  display: block;
+  margin: 0;
+}
+
+.only-p { display: none; }
+@media (max-width: 767px) {
+  .only-d { display: none; }
+  .only-p { display: block; }
+}
+
+/* text */
+.txt p {
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.txt strong { font-weight: 700; }
+.oneline p { white-space: nowrap; }
+
+.marquee { overflow: hidden; white-space: nowrap; }
+.marquee p { white-space: pre; }
+.mq {
+  will-change: transform;
+  animation: marquee var(--dur) linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(var(--dx) * var(--u))); }
+}
+
+/* buttons */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .2s ease, background-color .2s ease;
+}
+.btn span { pointer-events: none; }
+.btn:focus-visible,
+.pic:focus-visible,
+.menu-pin:focus-visible {
+  outline: 2px solid #ea587d;
+  outline-offset: 2px;
+}
+
+/* pictures */
+.pic { overflow: hidden; }
+.pic img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.pic[data-scroll] img { will-change: transform; }
+
+/* shapes */
+.shp { pointer-events: none; }
+
+/* video */
+.vid { overflow: hidden; background: #000; }
+.vid video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* hide Safari's play button when autoplay is refused; the poster shows instead */
+.vid video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.vid video::-webkit-media-controls { display: none !important; }
+
+/* slideshows */
+.ss {
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+.ss-track {
+  position: absolute;
+  inset: 0;
+}
+.ss-track img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--fit, cover);
+  -webkit-user-drag: none;
+}
+.ss[data-mode="crossfade"] .ss-track img {
+  opacity: 0;
+  transition: opacity var(--speed, .5s) ease;
+}
+.ss[data-mode="crossfade"] .ss-track img.on { opacity: 1; }
+.ss[data-mode="slider"] .ss-track {
+  display: flex;
+  transition: transform var(--speed, .5s) ease-in-out;
+}
+.ss[data-mode="slider"] .ss-track img {
+  position: relative;
+  flex: none;
+}
+.ss-prev, .ss-next {
+  position: absolute;
+  top: 50%;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  margin-top: calc(-18 * var(--u));
+  border: 0;
+  border-radius: 50%;
+  background: rgba(40, 40, 40, .55);
+  z-index: 2;
+  cursor: pointer;
+}
+.ss-prev { left: calc(8 * var(--u)); }
+.ss-next { right: calc(8 * var(--u)); }
+.ss-prev::after, .ss-next::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28%;
+  height: 28%;
+  border: solid #fff;
+  border-width: 0 0 2px 2px;
+  transform: translate(-30%, -50%) rotate(45deg);
+}
+.ss-next::after { transform: translate(-70%, -50%) rotate(-135deg); }
+@media (min-width: 768px) {
+  .ss-prev, .ss-next { width: 44px; height: 44px; margin-top: -22px; }
+}
+
+/* phone menu */
+.menu-pin {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.menu-pin img { width: 100%; height: 100%; display: block; }
+.menu-tip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: calc(16 * var(--u)) 0;
+  background: #fff;
+  border-radius: calc(8 * var(--u));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+.menu-tip[hidden] { display: none; }
+.menu-tip a {
+  font-family: 'Cal Sans', sans-serif;
+  font-size: calc(21 * var(--u));
+  line-height: calc(33 * var(--u));
+  padding: calc(8 * var(--u)) calc(16 * var(--u));
+  color: #868686;
+  text-align: center;
+  text-decoration: none;
+}
+.menu-tip a:active { color: #333; }
+
+/* lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, .85);
+  padding: 4vh 64px;
+}
+.lightbox[hidden] { display: none; }
+.lightbox img {
+  max-width: 100%;
+  max-height: 92vh;
+  object-fit: contain;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
+}
+.lightbox button {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lightbox button::before, .lightbox button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #fff;
+}
+.lb-close { top: 12px; right: 12px; }
+.lb-close::before, .lb-close::after { width: 26px; height: 2px; margin: -1px 0 0 -13px; }
+.lb-close::before { transform: rotate(45deg); }
+.lb-close::after { transform: rotate(-45deg); }
+.lb-prev { left: 8px; top: 50%; margin-top: -24px; }
+.lb-next { right: 8px; top: 50%; margin-top: -24px; }
+.lightbox .lb-prev::before, .lightbox .lb-next::before {
+  width: 16px;
+  height: 16px;
+  background: none;
+  border: solid #fff;
+  border-width: 0 0 2px 2px;
+  margin: -8px 0 0 -4px;
+  transform: rotate(45deg);
+}
+.lightbox .lb-next::before { margin-left: -12px; transform: rotate(-135deg); }
+.lightbox.single .lb-prev, .lightbox.single .lb-next { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mq { animation: none; }
+  .ss-track, .ss-track img, .btn { transition: none !important; }
+}
