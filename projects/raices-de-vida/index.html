@@ -23,7 +23,7 @@ body{background:#ffffff}.page{--h:1466;--ph:2465}
 <body class="p6">
 <main class="stage">
 <div class="page">
-<div class="w vid rv" id="w71"><video src="/assets/video/raices-1.mp4" poster="/assets/video/raices-1.jpg" autoplay muted loop playsinline preload="auto" data-fallback="/assets/img/raices-1-anim.webp" aria-label="Raíces de Vida: Rosca, base y tubo"></video></div><div class="w vid rv" id="w72"><video src="/assets/video/raices-2.mp4" poster="/assets/video/raices-2.jpg" autoplay muted loop playsinline preload="auto" data-fallback="/assets/img/raices-2-anim.webp" aria-label="Raíces de Vida: Deslizamiento de las ramas"></video></div><div class="w vid rv" id="w73"><video src="/assets/video/raices-3.mp4" poster="/assets/video/raices-3.jpg" autoplay muted loop playsinline preload="auto" data-fallback="/assets/img/raices-3-anim.webp" aria-label="Raíces de Vida: Bandejas a presión"></video></div><div class="w raices-logo" id="w64" role="img" aria-label="Raíces de Vida"><img class="rl-raices" src="/assets/img/raices-tl-raices.webp" alt=""><img class="rl-texto" src="/assets/img/raices-logo-texto.webp" alt=""></div>
+<div class="w vid rv" id="w71"><video src="/assets/video/raices-sync-1.mp4" poster="/assets/video/raices-1.jpg" autoplay muted loop playsinline preload="auto" data-fallback="/assets/img/raices-1-anim.webp" aria-label="Raíces de Vida: Rosca, base y tubo"></video></div><div class="w vid rv" id="w72"><video src="/assets/video/raices-sync-2.mp4" poster="/assets/video/raices-2.jpg" autoplay muted loop playsinline preload="auto" data-fallback="/assets/img/raices-2-anim.webp" aria-label="Raíces de Vida: Deslizamiento de las ramas"></video></div><div class="w vid rv" id="w73"><video src="/assets/video/raices-sync-3.mp4" poster="/assets/video/raices-3.jpg" autoplay muted loop playsinline preload="auto" data-fallback="/assets/img/raices-3-anim.webp" aria-label="Raíces de Vida: Bandejas a presión"></video></div><div class="w raices-logo" id="w64" role="img" aria-label="Raíces de Vida"><img class="rl-raices" src="/assets/img/raices-tl-raices.webp" alt=""><img class="rl-texto" src="/assets/img/raices-logo-texto.webp" alt=""></div>
 <div class="w shp" id="w3"></div>
 <div class="w txt" id="w4"><p style="font-family:'Cal Sans',sans-serif;font-size:calc(48*var(--u));line-height:calc(66*var(--u));text-align:left;color:#000000">RAÍCES DE VIDA</p></div>
 <div class="w shp" id="w5"></div>
@@ -111,21 +111,21 @@ body{background:#ffffff}.page{--h:1466;--ph:2465}
 </script>
 <script>
 (function(){
-  var vs=[].slice.call(document.querySelectorAll('.rv video')); if(vs.length<2) return;
-  var started=false;
-  function arrancar(){
-    if(started) return;
-    vs=vs.filter(function(v){return v.isConnected;}); if(vs.length<2) return;
-    if(vs.some(function(v){return v.readyState<3;})) return;
-    started=true;
-    vs.forEach(function(v){v.loop=false; v.pause(); v.currentTime=0;});
-    Promise.all(vs.map(function(v){return v.play();})).catch(function(){});
-    var m=vs[0];
-    m.addEventListener('ended',function(){ vs.forEach(function(v){v.pause(); v.currentTime=0;}); vs.forEach(function(v){v.play().catch(function(){});}); });
-    setInterval(function(){ if(m.paused) return; vs.slice(1).forEach(function(v){ if(!v.isConnected) return; if(v.paused&&!v.ended) v.play().catch(function(){}); if(Math.abs(v.currentTime-m.currentTime)>0.06) v.currentTime=m.currentTime; }); },500);
+  // Los 3 videos siguen un mismo reloj de 7 s: si alguno se adelanta o atrasa, se corrige.
+  var D=7, t0=null;
+  function vids(){ return [].slice.call(document.querySelectorAll('.rv video')); }
+  function tick(){
+    var vs=vids(); if(!vs.length) return;
+    if(t0===null){ var p=vs.filter(function(v){return !v.paused&&v.readyState>=2;})[0]; if(!p) return; t0=performance.now()-p.currentTime*1000; }
+    var target=((performance.now()-t0)/1000)%D;
+    vs.forEach(function(v){
+      if(v.readyState<1) return;
+      var diff=Math.abs(v.currentTime-target); diff=Math.min(diff,D-diff);
+      if(diff>0.08&&!v.seeking){ try{ v.currentTime=target; }catch(e){} }
+      if(v.paused) v.play().catch(function(){});
+    });
   }
-  vs.forEach(function(v){ v.addEventListener('canplaythrough',arrancar); v.addEventListener('canplay',arrancar); });
-  arrancar();
+  setInterval(tick,250);
 })();
 </script>
 </body>

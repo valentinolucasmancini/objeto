@@ -170,7 +170,7 @@
       });
     }
     // some browsers neither play nor reject: give it a moment, then fall back
-    if (v.dataset.fallback) setTimeout(() => { if (v.paused) fallback(v); }, 2500);
+    if (v.dataset.fallback) setTimeout(() => { if (v.paused && v.readyState >= 2) fallback(v); }, 2500);
   };
   const retry = () => {
     blocked.forEach(tryPlay);
