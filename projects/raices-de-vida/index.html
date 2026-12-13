@@ -111,21 +111,29 @@ body{background:#ffffff}.page{--h:2370;--ph:2266}
 </script>
 <script>
 (function(){
-  // Los 3 videos siguen un mismo reloj de 7 s: si alguno se adelanta o atrasa, se corrige.
-  var D=7, t0=null;
+  // Los 3 videos siguen al primero. Correcciones suaves con la velocidad;
+  // solo se salta de posición si el desfase es grande (y como mucho cada 3 s),
+  // así el celular nunca queda trabado buscando.
+  var D=7, lastSeek=new WeakMap();
   function vids(){ return [].slice.call(document.querySelectorAll('.rv video')); }
   function tick(){
     var vs=vids(); if(!vs.length) return;
-    if(t0===null){ var p=vs.filter(function(v){return !v.paused&&v.readyState>=2;})[0]; if(!p) return; t0=performance.now()-p.currentTime*1000; }
-    var target=((performance.now()-t0)/1000)%D;
-    vs.forEach(function(v){
-      if(v.readyState<1) return;
-      var diff=Math.abs(v.currentTime-target); diff=Math.min(diff,D-diff);
-      if(diff>0.08&&!v.seeking){ try{ v.currentTime=target; }catch(e){} }
-      if(v.paused) v.play().catch(function(){});
+    vs.forEach(function(v){ v.loop=true; if(v.paused&&!document.hidden) v.play().catch(function(){}); });
+    var lead=vs[0]; if(lead.readyState<2) return;
+    var t=lead.currentTime, now=performance.now();
+    vs.slice(1).forEach(function(v){
+      if(v.readyState<2||v.seeking) return;
+      var d=t-v.currentTime; if(d>D/2) d-=D; if(d<-D/2) d+=D;
+      if(Math.abs(d)>1.6){
+        if(now-(lastSeek.get(v)||0)>3000){ lastSeek.set(v,now); try{ v.currentTime=(t+0.05)%D; }catch(e){} }
+        v.playbackRate=1;
+      } else if(Math.abs(d)>0.03){
+        v.playbackRate=Math.max(0.5,Math.min(1.5,1+d*0.8));
+      } else v.playbackRate=1;
     });
   }
-  setInterval(tick,250);
+  setInterval(tick,300);
+  document.addEventListener('visibilitychange',tick);
 })();
 </script>
 </body>
