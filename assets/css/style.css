@@ -270,3 +270,9 @@ body {
   .mq { animation: none; }
   .ss-track, .ss-track img, .btn { transition: none !important; }
 }
+
+/* Ficha técnica bajo el párrafo de cada proyecto (materiales · medidas · año) */
+.ficha-box { margin-top: calc(18 * var(--u)); padding-top: calc(10 * var(--u)); border-top: max(1px, calc(1 * var(--u))) solid #000; }
+.w .ficha { margin: 0; font-family: 'Quicksand', Arial, sans-serif; font-weight: 400; font-size: calc(11 * var(--u)); line-height: calc(17 * var(--u)); letter-spacing: .03em; text-align: left; color: #000; }
+.w .ficha + .ficha { margin-top: calc(6 * var(--u)); }
+.ficha .nw { white-space: nowrap; }
