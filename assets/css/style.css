@@ -271,8 +271,18 @@ body {
   .ss-track, .ss-track img, .btn { transition: none !important; }
 }
 
-/* Ficha técnica bajo el párrafo de cada proyecto (materiales · medidas · año) */
-.ficha-box { margin-top: calc(18 * var(--u)); padding-top: calc(10 * var(--u)); border-top: max(1px, calc(1 * var(--u))) solid #000; }
-.w .ficha { margin: 0; font-family: 'Quicksand', Arial, sans-serif; font-weight: 400; font-size: calc(11 * var(--u)); line-height: calc(17 * var(--u)); letter-spacing: .03em; text-align: left; color: #000; }
-.w .ficha + .ficha { margin-top: calc(6 * var(--u)); }
-.ficha .nw { white-space: nowrap; }
+/* Ficha de proyecto (Descripción / Dimensiones / Materiales), centrada en el alto del bloque de texto */
+@media (min-width: 768px) { .w .only-d.ficha-wrap { display: flex; } }
+@media (max-width: 767px) { .w .only-p.ficha-wrap { display: flex; } }
+.ficha-wrap { flex-direction: column; justify-content: center; height: 100%; }
+.ficha { margin: 0; font-family: 'Quicksand', Arial, sans-serif; font-weight: 400; color: #000; font-size: calc(13 * var(--u)); line-height: calc(20 * var(--u)); }
+.ficha .fr { display: grid; grid-template-columns: calc(100 * var(--u)) 1fr; padding: calc(9 * var(--u)) 0; border-top: .5px solid #bdbdbd; }
+.ficha .fr:first-child { border-top: 0; padding-top: 0; }
+.ficha .fr:last-child { padding-bottom: 0; }
+.ficha dt, .ficha dd { margin: 0; }
+.ficha p { margin: 0; text-align: left; }
+.ficha p + p { margin-top: calc(4 * var(--u)); }
+@media (max-width: 767px) {
+  .ficha { font-size: calc(12 * var(--u)); line-height: calc(19 * var(--u)); }
+  .ficha .fr { grid-template-columns: calc(84 * var(--u)) 1fr; }
+}
